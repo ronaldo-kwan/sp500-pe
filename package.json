@@ -1,0 +1,18 @@
+{
+  "name": "sp500-pe",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "bun test",
+    "build": "bun run scripts/build-site.ts",
+    "collect": "bun run src/collector/cli.ts",
+    "serve": "bun run scripts/serve.ts",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}

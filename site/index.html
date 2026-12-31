@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&amp;P 500 P/E: every company against its own history</title>
+<meta name="description" content="Is it cheap or expensive? The P/E of every S&amp;P 500 company compared with its own 5, 10 and 15 year average and with its sector, updated after each trading day.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="information-technology" viewBox="0 0 20 20"><path d="M4 4h12v9H4zM1.5 16h17"/></symbol>
+  <symbol id="communication-services" viewBox="0 0 20 20"><path d="M6 2h8v16H6zM9 15.5h2"/></symbol>
+  <symbol id="consumer-discretionary" viewBox="0 0 20 20"><path d="M3.5 7h13l-1 11h-11zM7 9V5a3 3 0 0 1 6 0v4"/></symbol>
+  <symbol id="consumer-staples" viewBox="0 0 20 20"><path d="M1.5 3h3l2 10h9l2-7H5.2M7.5 17h.01M14.5 17h.01"/></symbol>
+  <symbol id="health-care" viewBox="0 0 20 20"><path d="M7.5 2.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/></symbol>
+  <symbol id="financials" viewBox="0 0 20 20"><path d="M2 7.5 10 3l8 4.5zM4.5 10v5M8.2 10v5M11.8 10v5M15.5 10v5M2 17.5h16"/></symbol>
+  <symbol id="energy" viewBox="0 0 20 20"><path d="M11.5 2 4 11.5h5L8 18l7.5-9.5h-5z"/></symbol>
+  <symbol id="industrials" viewBox="0 0 20 20"><path d="M2 17.5V8l5 3V8l5 3V3h5.5v14.5z"/></symbol>
+  <symbol id="materials" viewBox="0 0 20 20"><path d="m10 2 7 4v8l-7 4-7-4V6zM3 6l7 4 7-4M10 10v8"/></symbol>
+  <symbol id="real-estate" viewBox="0 0 20 20"><path d="M2 9.5 10 3l8 6.5M4.5 8v9.5h11V8M8.5 17.5V12h3v5.5"/></symbol>
+  <symbol id="utilities" viewBox="0 0 20 20"><path d="M7 2v4M13 2v4M4.5 6h11v3a5.5 5.5 0 0 1-11 0zM10 14.5V18"/></symbol>
+</svg>
+
+<header>
+  <h1>S&amp;P 500 P/E</h1>
+  <p>Every company in the index, compared with its own past and with its sector. <span class="when">Prices as of <time datetime="{{updated}}">{{updatedText}}</time>.</span></p>
+</header>
+
+<main>
+  <form class="controls" role="search">
+    <div class="tabs" role="group" aria-label="What the year columns show">
+      <button type="button" data-tab="rating" aria-pressed="true">P/E Evaluation</button>
+      <button type="button" data-tab="average" aria-pressed="false">Average</button>
+      <button type="button" data-tab="deviation" aria-pressed="false">Deviation vs Avg</button>
+    </div>
+    <div class="filters">
+      <input type="search" name="q" placeholder="Search ticker or name" aria-label="Search ticker or name" autocomplete="off" spellcheck="false">
+      <select name="top" aria-label="Largest companies by market cap"><option value="0">All sizes</option><option value="20">Top 20</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="200">Top 200</option></select>
+      <select name="sector" aria-label="Sector"><option value="">All sectors</option>{{sectors}}</select>
+      <select name="rating" aria-label="Rating"><option value="">Any rating</option><option>Low</option><option>Under</option><option>Fair</option><option>Over</option><option>High</option></select>
+      <select name="years" aria-label="Years the rating covers"><option value="0">over 5 years</option><option value="1">over 10 years</option><option value="2">over 15 years</option></select>
+    </div>
+    <p class="count"><output>{{count}} companies</output> <button type="button" class="clear" hidden>Clear filters</button></p>
+  </form>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="P/E table">
+  <table>
+    <colgroup><col class="c-ticker"><col class="c-name"><col class="c-pe"><col class="c-sector"><col class="c-num"><col class="c-win"><col class="c-win"><col class="c-win"><col class="c-num"><col class="c-num"><col class="c-date"></colgroup>
+    <thead>
+      <tr class="groups"><td colspan="3"></td><th colspan="2" scope="colgroup"><span>Peers</span></th><th colspan="3" scope="colgroup"><span id="group">P/E Evaluation</span></th><td colspan="3"></td></tr>
+      <tr class="heads">
+        <th scope="col" data-sort="ticker" class="left"><button type="button">Ticker</button></th>
+        <th scope="col" data-sort="name" class="left name"><button type="button">Name</button></th>
+        <th scope="col" data-sort="pe"><button type="button">P/E</button></th>
+        <th scope="col" data-sort="sector" class="left"><button type="button">Sector</button></th>
+        <th scope="col" data-sort="spread"><button type="button">P/E spread<br>vs sector</button></th>
+        <th scope="col" data-sort="w0" class="mid"><button type="button">5 Years</button></th>
+        <th scope="col" data-sort="w1" class="mid"><button type="button">10 Years</button></th>
+        <th scope="col" data-sort="w2" class="mid"><button type="button">15 Years</button></th>
+        <th scope="col" data-sort="sma"><button type="button">Margin vs<br>SMA-200</button></th>
+        <th scope="col" data-sort="cap" aria-sort="descending"><button type="button">Mkt cap<br>($)</button></th>
+        <th scope="col" data-sort="date"><button type="button">Price date</button></th>
+      </tr>
+    </thead>
+    <tbody>{{rows}}</tbody>
+  </table>
+  <p class="empty" hidden>No company matches these filters.</p>
+  </div>
+
+  <section class="notes">
+    <h2>How to read it</h2>
+    <dl>
+      <div><dt>P/E</dt><dd>Share price divided by earnings per share over the last 12 months. Companies that lost money show "-".</dd></div>
+      <div><dt>5, 10 and 15 years</dt><dd>Today's P/E against the company's own monthly average, leaving out the highest and lowest 10% of months.
+        <ul class="key">
+          <li><span class="tag low">Low</span> more than 2 standard deviations below</li>
+          <li><span class="tag under">Under</span> 1 to 2 below</li>
+          <li><span class="tag fair">Fair</span> within 1</li>
+          <li><span class="tag over">Over</span> 1 to 2 above</li>
+          <li><span class="tag high">High</span> more than 2 above</li>
+        </ul>
+        "-" means a loss, or too few years of profitable history. Click a company's name to see its P/E over time.</dd></div>
+      <div><dt>P/E spread vs sector</dt><dd>The company's P/E minus its sector's. A sector's P/E is the total value of its S&amp;P 500 companies divided by their total earnings.</dd></div>
+      <div><dt>Margin vs SMA-200</dt><dd>How far the price is above or below its average of the last 200 trading days.</dd></div>
+    </dl>
+    <p>A low rating is not a reason to buy. A P/E often drops because investors expect earnings to fall, and one-off gains or losses can distort it. This is information, not investment advice.</p>
+    <p>Earnings come from company filings on <a href="https://www.sec.gov/edgar">SEC EDGAR</a>, prices from Yahoo Finance. Not affiliated with S&amp;P, the SEC or Yahoo.</p>
+  </section>
+</main>
+
+<dialog aria-labelledby="stock-name">
+  <div class="sheet">
+    <div class="top"><div><h2 id="stock-name"></h2><p class="about"></p></div><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>
+    <div class="tabs windows" role="group" aria-label="Years shown">
+      <button type="button" data-window="0" aria-pressed="true">5 Years</button>
+      <button type="button" data-window="1" aria-pressed="false">10 Years</button>
+      <button type="button" data-window="2" aria-pressed="false">15 Years</button>
+    </div>
+    <p class="readout" aria-live="polite"></p>
+    <div class="plot"><svg class="chart" role="img" tabindex="0"></svg></div>
+    <p class="chart-note"></p>
+    <details><summary>Show the numbers</summary><div class="numbers"><table><thead><tr><th scope="col">Month</th><th scope="col">P/E</th></tr></thead><tbody></tbody></table></div></details>
+    <p><a class="quote" rel="noopener">Quote on Yahoo Finance</a></p>
+  </div>
+</dialog>
+</body>
+</html>
