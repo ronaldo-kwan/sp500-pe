@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { liveSources } from "../src/collector/live";
 
-const company = { ticker: "V", name: "Visa", sector: "Financials", cik: 1403161 };
+const company = { ticker: "V", name: "Visa", sector: "Financials", industry: "Payments", cik: 1403161 };
 const quarter = (filed: string) => ({ form: ["10-Q"], filingDate: [filed], accessionNumber: [`a-${filed}`], primaryDocument: [`v-${filed}.htm`], isXBRL: [1], isInlineXBRL: [1] });
 const xml = `<context id="c"><segment><explicitMember dimension="us-gaap:StatementClassOfStockAxis">us-gaap:CommonClassAMember</explicitMember></segment><period><startDate>2025-10-01</startDate><endDate>2026-09-30</endDate></period></context><us-gaap:EarningsPerShareDiluted contextRef="c" id="x">12.3</us-gaap:EarningsPerShareDiluted>`;
 

@@ -31,6 +31,21 @@ Click a company's name to see its monthly P/E over 5, 10 or 15 years, drawn over
 <img src="./docs/images/history.jpg" alt="Apple's P/E over 10 years, with its average and the Low, Under, Fair, Over and High zones" width="880">
 </div>
 
+### Good or bad
+
+The same window labels six measures against the other S&P 500 companies in the sector:
+
+| Measure | What it says | Better |
+|---|---|---|
+| P/E | Price against a year of earnings | Lower |
+| EV/EBITDA | Value including debt against operating earnings | Lower |
+| Free cash flow yield | Cash left over in a year, as a share of the price | Higher |
+| Earnings growth | Earnings per share against a year ago | Higher |
+| Return on equity | Profit on the owners' money | Higher |
+| Debt to equity | Debt against the owners' money | Lower |
+
+**Good** is the best third of the sector, **Bad** the worst third, **Average** the rest. A loss or a shrinking figure is always Bad. A high return on equity is not Good when debt is over 10 times equity. EV/EBITDA, cash flow and debt are left out for banks and insurers, where they say little.
+
 ### Ratings
 
 | Rating | Distance from the average |
@@ -90,6 +105,7 @@ It is sent to the SEC only. Without it the daily update still works and keeps th
 - **Yahoo's data is unofficial.** It can change or block requests without notice.
 - **Some companies have no rating.** They are too new to the market, or lost money in too many months for an average P/E to mean anything.
 - **Yahoo fills in when a report can't be read.** There, earnings per share is net income over the average share count, which can differ from the reported figure by a few percent.
+- **Cash flow, debt and EBITDA come from Yahoo**, which can lag a new report by some weeks. An EBITDA below the net profit is treated as a mistake and left out.
 - **Mergers and spin-offs blur a P/E** for about a year, as old and new earnings are not like for like.
 - **One-off gains and losses count.** These are GAAP figures, not adjusted ones.
 

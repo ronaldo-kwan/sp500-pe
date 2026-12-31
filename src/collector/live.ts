@@ -2,6 +2,7 @@ import predecessors from "./predecessors.json";
 import { addYears } from "../calc/dates";
 import type { Company, EarningsFile } from "../types";
 import type { Sources } from "./run";
+import { booksUrl, needsBooks, parseBooks } from "./books";
 import { COMPANIES_URL, parseCompanies } from "./companies";
 import { fundamentalsUrl, mergeRecent, parseFundamentals } from "./fundamentals";
 import { type FilingPage, indexUrl, instanceUrl, joinFacts, listFilings, pageUrl, parseInstance, type Submissions, submissionsUrl } from "./filings";
@@ -41,16 +42,27 @@ async function readReports(sec: Get, c: Company, covered: Set<string>, everythin
   return { direct: joinFacts(...found), read };
 }
 export function liveSources(today: string, sec: Get = client(SEC_GAP), yahoo: Get = client(YAHOO_GAP), canRead = !!process.env.SEC_USER_AGENT, log: (s: string) => void = console.log): Sources {
+  /** Adds the company's other figures where they are missing or behind. The earnings stand on their own without them. */
+  async function withBooks(file: EarningsFile): Promise<EarningsFile> {
+    if (!needsBooks(file)) return file;
+    try {
+      const books = parseBooks(JSON.parse(await yahoo(booksUrl(file.ticker, today))));
+      return Bun.deepEquals(books, file.books) ? file : { ...file, books: books ?? file.books ?? null };
+    } catch (e) {
+      log(`${file.ticker}: no cash flow and debt figures (${e instanceof Error ? e.message : e})`);
+      return file;
+    }
+  }
   return {
     companies: async () => parseCompanies(await sec(COMPANIES_URL)),
     async earnings(c, stored) {
       const ciks = [c.cik, ...((predecessors as Record<string, number[]>)[c.ticker] ?? [])];
-      if (stored && !isDue(stored, ciks, today)) return stored;
+      if (stored && !isDue(stored, ciks, today)) return withBooks(stored);
       const all = [];
       for (const cik of ciks) all.push(JSON.parse(await sec(factsUrl(cik))));
       const unit = PER_UNIT[c.ticker] ?? 1;
       const { covered, ...feed } = extractEarnings(all, today);
-      const file: EarningsFile = { ticker: c.ticker, ciks, fetched: today, ...feed, direct: stored?.direct ?? [], read: stored?.read ?? [], recent: stored?.recent ?? [] };
+      const file: EarningsFile = { ticker: c.ticker, ciks, fetched: today, ...feed, direct: stored?.direct ?? [], read: stored?.read ?? [], recent: stored?.recent ?? [], ...(stored?.books !== undefined && { books: stored.books }) };
       if (unit !== 1) file.eps = file.eps.map(f => ({ ...f, values: f.values.map(([on, v]) => [on, v / unit]) }));
       const gap = hasGap(file.eps, today), stale = isBehind(feed, today);
       if (canRead && (gap || stale)) {
@@ -68,7 +80,7 @@ export function liveSources(today: string, sec: Get = client(SEC_GAP), yahoo: Ge
         file.shares = yahooSays.shares ?? file.shares;
       }
       if (!isBehind({ eps: filed, shares: file.shares }, today)) file.recent = [];
-      return file;
+      return withBooks(file);
     },
     async prices(c) {
       const monthly = await yahoo(chartUrl(c.ticker, "16y", "1mo"));

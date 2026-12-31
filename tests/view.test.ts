@@ -3,7 +3,7 @@ import { capText, defaults, fromQuery, renderRows, select, toQuery } from "../si
 import type { Latest, Row } from "../src/types";
 
 const row = (ticker: string, over: Partial<Row> = {}): Row => ({
-  ticker, name: `${ticker} Inc`, sector: "Energy", cik: 1, price: 100, date: "2026-12-30", pe: 20, eps: 5, cap: 1e9, sma: 1,
+  ticker, name: `${ticker} Inc`, sector: "Energy", industry: "Oil", cik: 1, price: 100, date: "2026-12-30", pe: 20, eps: 5, cap: 1e9, sma: 1,
   windows: [{ avg: 20, dev: 2 }, { avg: 10, dev: 2 }, null], ...over,
 });
 const data = (rows: Row[]): Latest => ({ updated: "2026-12-30", sectors: { Energy: 18, Utilities: null }, rows });

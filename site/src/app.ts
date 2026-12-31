@@ -60,7 +60,7 @@ function follow() {
   fill();
   draw();
   const row = data.rows.find(r => r.ticker === state.stock);
-  if (row) void openStock(row);
+  if (row) void openStock(row, data.rows);
   else { state.stock = ""; closeStock(); }
 }
 body.addEventListener("click", e => {
@@ -69,7 +69,7 @@ body.addEventListener("click", e => {
   e.preventDefault();
   state.stock = new URL(link.href).searchParams.get("stock")!;
   history.pushState({ opened: true }, "", toQuery(state));
-  void openStock(data.rows.find(r => r.ticker === state.stock)!);
+  void openStock(data.rows.find(r => r.ticker === state.stock)!, data.rows);
 });
 onClosed(() => {
   if (!state.stock) return;

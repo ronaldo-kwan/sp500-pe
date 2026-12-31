@@ -22,7 +22,21 @@ export interface EarningsFile {
   recent: Fact[];
   /** Diluted share count, newest first filing wins. */
   shares: { filed: string; count: number } | null;
+  /** Null when there are none. Absent in files from before these were collected. */
+  books?: Books | null;
 }
+
+interface Flows { end: string; income: number | null; ebitda: number | null; fcf: number | null }
+interface Stands { end: string; debt: number | null; equity: number | null; cash: number | null; shares: number | null }
+/** Company figures from Yahoo, in dollars: the last fiscal years, the last 12 months and the newest balance sheet. */
+export interface Books { years: (Flows & Stands)[]; ttm: Flows | null; sheet: Stands | null }
+
+/** Why there is no figure: a loss, a loss a year before, debts above assets, or a bank or insurer. */
+export type Why = "loss" | "before" | "equity" | "lender";
+/** Today's figure and the company's own average of the last years. */
+export interface Measure { now: number | null; own: number | null; why?: Why }
+/** EV/EBITDA, free cash flow yield (%), earnings growth (%), return on equity (%) and debt to equity. */
+export type Measures = Record<"ev" | "fcf" | "growth" | "roe" | "debt", Measure>;
 
 /** A Yahoo "split": a share worth 1 before the date is worth 1/ratio after it. */
 export interface Split { date: string; ratio: number }
@@ -36,7 +50,7 @@ export interface Prices {
   splits: Split[];
 }
 
-export interface Company { ticker: string; name: string; sector: string; cik: number }
+export interface Company { ticker: string; name: string; sector: string; industry: string; cik: number }
 
 export interface WindowStat { avg: number; dev: number }
 
@@ -44,6 +58,7 @@ export interface Row {
   ticker: string;
   name: string;
   sector: string;
+  industry: string;
   cik: number;
   price: number;
   date: string;
@@ -55,6 +70,7 @@ export interface Row {
   sma: number | null;
   /** 5, 10 and 15 years. */
   windows: [WindowStat | null, WindowStat | null, WindowStat | null];
+  measures?: Measures;
 }
 
 export interface Latest {

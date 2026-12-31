@@ -6,7 +6,7 @@ import type { EarningsFile, Histories, Latest, Prices } from "../src/types";
 const months = Array.from({ length: 190 }, (_, i) => ({ date: new Date(Date.UTC(2011, i + 1, 0)).toISOString().slice(0, 10), close: 100 + (i % 5) })).filter(m => m.date < "2026-12-01");
 const eps = Array.from({ length: 17 }, (_, i) => 2009 + i).map(y => ({ start: `${y}-01-01`, end: `${y}-12-31`, values: [[`${y + 1}-02-10`, 5]] as [string, number][], lastFiled: `${y + 1}-02-10` }));
 const prices = (price: number): Prices => ({ price, date: "2026-12-30", sma200: 100, months, splits: [] });
-const companies = Array.from({ length: 20 }, (_, i) => ({ ticker: `T${i}`, name: `Co ${i}`, sector: "Energy", cik: i }));
+const companies = Array.from({ length: 20 }, (_, i) => ({ ticker: `T${i}`, name: `Co ${i}`, sector: "Energy", industry: "Oil", cik: i }));
 
 function setup(over: Partial<Sources> = {}, previous: Latest | null = null, oldHistory: Histories = {}) {
   const files = new Map<string, EarningsFile>();
@@ -69,7 +69,7 @@ test("the company list handles quoted commas and refuses a broken download", () 
   const head = "Symbol,Security,GICS Sector,GICS Sub-Industry,Headquarters Location,Date added,CIK,Founded,Exchange\n";
   const line = (i: number) => `T${i},"Co, Inc. ${i}",Energy,Oil,"Austin, Texas",1957-03-04,${i + 1},1902,NYSE`;
   const good = head + Array.from({ length: 503 }, (_, i) => line(i)).join("\n");
-  expect(parseCompanies(good)[0]).toEqual({ ticker: "T0", name: "Co, Inc. 0", sector: "Energy", cik: 1 });
+  expect(parseCompanies(good)[0]).toEqual({ ticker: "T0", name: "Co, Inc. 0", sector: "Energy", industry: "Oil", cik: 1 });
   expect(() => parseCompanies(head + line(1))).toThrow("1 companies");
   expect(() => parseCompanies("<html>nope</html>")).toThrow();
 });

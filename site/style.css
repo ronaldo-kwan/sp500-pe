@@ -75,6 +75,7 @@ symbol, .sector svg { fill: none; stroke: currentColor; stroke-width: 1.5; strok
 .none { color: var(--quiet); }
 .tag { display: inline-block; min-width: 58px; padding: 3px 8px; border-radius: 6px; text-align: center; }
 .low { background: var(--low); } .under { background: var(--under); } .over { background: var(--over); } .high { background: var(--high); }
+.tag.good { background: var(--low); color: inherit; } .tag.bad { background: var(--high); color: inherit; }
 .empty { padding: 48px 0; text-align: center; color: var(--quiet); }
 
 .notes { max-width: 760px; margin-top: 56px; }
@@ -133,7 +134,19 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 .chart .now, .chart .spot { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
 .chart .guide { stroke: var(--quiet); }
 .chart-note { margin: 6px 0 0; color: var(--quiet); font-size: 14px; }
-.sheet details { margin-top: 16px; }
+.summary { margin: 4px 0 0; }
+.measures { margin-top: 28px; }
+.measures h3 { margin: 0 0 4px; font-size: 18px; }
+.measures table { width: 100%; table-layout: auto; font-variant-numeric: tabular-nums; }
+.measures th, .measures td { height: auto; padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: normal; }
+.measures th:first-child { padding-left: 0; text-align: left; font-weight: 600; }
+.measures .mid { padding-right: 0; text-align: center; }
+.measures thead th { color: var(--quiet); font-size: 14px; }
+.measures small { display: block; color: var(--quiet); font-size: 13px; font-weight: 400; }
+.measures .now-figure { font-weight: 700; }
+.measures .why { max-width: 130px; color: var(--quiet); font-size: 14px; }
+.measures p { margin: 10px 0 0; color: var(--quiet); font-size: 14px; }
+.sheet details { margin-top: 20px; }
 .sheet summary { width: fit-content; cursor: pointer; }
 .numbers { max-height: 220px; margin-top: 8px; overflow: auto; }
 .numbers table { width: 260px; }
@@ -146,4 +159,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
   .sheet { padding: 20px 16px 24px; }
   .windows { width: 100%; }
   .readout { min-height: 48px; }
+  .measures small { display: none; }
+  .measures th, .measures td { padding: 10px 4px; font-size: 14px; }
 }

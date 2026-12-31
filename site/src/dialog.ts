@@ -1,7 +1,9 @@
 import { unpackHistory } from "../../src/calc/history";
 import { deviation, rate, YEARS } from "../../src/calc/rating";
 import type { History, Row } from "../../src/types";
+import { judge, summary } from "../../src/calc/verdict";
 import { chart, type Chart, type Point } from "./chart";
+import { renderMeasures } from "./measures";
 
 const dialog = document.querySelector<HTMLDialogElement>("dialog")!;
 const $ = <T extends Element = HTMLElement>(q: string) => dialog.querySelector<T>(q)!;
@@ -46,7 +48,7 @@ function draw() {
   ];
   note.textContent = notes.filter(Boolean).join(" ");
   for (const b of dialog.querySelectorAll<HTMLElement>("[data-window]")) b.ariaPressed = String(Number(b.dataset.window) === years);
-  $("tbody").replaceChildren(...points.toReversed().map(p => {
+  $(".numbers tbody").replaceChildren(...points.toReversed().map(p => {
     const tr = document.createElement("tr");
     for (const text of [monthText(p.month), peText(p.pe)]) tr.appendChild(document.createElement("td")).textContent = text;
     return tr;
@@ -55,18 +57,22 @@ function draw() {
   show(null);
 }
 
-/** Opens the window for a company. The first drawing waits for its history to load. */
-export async function openStock(r: Row): Promise<void> {
+/** Opens the window for a company, compared with the others in `rows`. The first drawing waits for its history to load. */
+export async function openStock(r: Row, rows: Row[]): Promise<void> {
   row = r;
   all = [];
   $("h2").textContent = r.name;
-  $(".about").textContent = `${r.ticker}, ${r.sector}`;
+  $(".about").textContent = [r.ticker, r.sector, r.industry].filter(Boolean).join(", ");
   $<HTMLAnchorElement>(".quote").href = `https://finance.yahoo.com/quote/${encodeURIComponent(r.ticker.replace(".", "-"))}/`;
   $(".plot").hidden = true;
   readout.textContent = "";
   note.textContent = "Loading...";
-  $("tbody").replaceChildren();
+  $(".numbers tbody").replaceChildren();
+  const verdicts = judge(r, rows);
+  $(".measures tbody").innerHTML = renderMeasures(verdicts);
+  $(".summary").textContent = `Against its sector: ${summary(verdicts)}`;
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
   try {
     const res = await fetch(`./history/${encodeURIComponent(r.ticker)}.json`);
     if (!res.ok) throw new Error(String(res.status));

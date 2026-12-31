@@ -85,16 +85,17 @@
         </ul>
         "-" means a loss, or too few years of profitable history. Click a company's name to see its P/E over time.</dd></div>
       <div><dt>P/E spread vs sector</dt><dd>The company's P/E minus its sector's. A sector's P/E is the total value of its S&amp;P 500 companies divided by their total earnings.</dd></div>
+      <div><dt>Good or Bad</dt><dd>Click a company's name to see six measures of its price and its business, each labelled against the other companies in its sector: P/E, EV/EBITDA, free cash flow yield, earnings growth, return on equity and debt to equity.</dd></div>
       <div><dt>Margin vs SMA-200</dt><dd>How far the price is above or below its average of the last 200 trading days.</dd></div>
     </dl>
-    <p>A low rating is not a reason to buy. A P/E often drops because investors expect earnings to fall, and one-off gains or losses can distort it. This is information, not investment advice.</p>
+    <p>A low rating or a Good label is not a reason to buy. A P/E often drops because investors expect earnings to fall, and one-off gains or losses can distort it. This is information, not investment advice.</p>
     <p>Earnings come from company filings on <a href="https://www.sec.gov/edgar">SEC EDGAR</a>, prices from Yahoo Finance. Not affiliated with S&amp;P, the SEC or Yahoo.</p>
   </section>
 </main>
 
 <dialog aria-labelledby="stock-name">
   <div class="sheet">
-    <div class="top"><div><h2 id="stock-name"></h2><p class="about"></p></div><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>
+    <div class="top"><div><h2 id="stock-name"></h2><p class="about"></p><p class="summary"></p></div><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>
     <div class="tabs windows" role="group" aria-label="Years shown">
       <button type="button" data-window="0" aria-pressed="true">5 Years</button>
       <button type="button" data-window="1" aria-pressed="false">10 Years</button>
@@ -103,7 +104,15 @@
     <p class="readout" aria-live="polite"></p>
     <div class="plot"><svg class="chart" role="img" tabindex="0"></svg></div>
     <p class="chart-note"></p>
-    <details><summary>Show the numbers</summary><div class="numbers"><table><thead><tr><th scope="col">Month</th><th scope="col">P/E</th></tr></thead><tbody></tbody></table></div></details>
+    <section class="measures" aria-labelledby="measures-title">
+      <h3 id="measures-title">Good or bad?</h3>
+      <table>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Now</th><th scope="col">Sector</th><th scope="col">Its usual</th><th scope="col" class="mid">Label</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p>Good is the best third of the sector's S&amp;P 500 companies, Bad is the worst third. A loss or a shrinking figure is always Bad, and a high return on equity is not Good when debt is over 10 times equity. "Sector" is the middle company, "Its usual" is the company's own average over the last 4 to 5 years.</p>
+    </section>
+    <details><summary>Show the P/E numbers</summary><div class="numbers"><table><thead><tr><th scope="col">Month</th><th scope="col">P/E</th></tr></thead><tbody></tbody></table></div></details>
     <p><a class="quote" rel="noopener">Quote on Yahoo Finance</a></p>
   </div>
 </dialog>

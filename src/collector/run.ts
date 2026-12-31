@@ -1,6 +1,7 @@
 import type { Company, EarningsFile, Histories, History, Latest, Prices, Row } from "../types";
 import { epsAt, trailingEps } from "../calc/earnings";
 import { packHistory } from "../calc/history";
+import { measure } from "../calc/measures";
 import { monthlyPe, windowStat, YEARS } from "../calc/rating";
 import { sectorPes } from "../calc/sector";
 import { adjustShares, classifySplits } from "../calc/splits";
@@ -38,15 +39,17 @@ export function buildRow(c: Company, e: EarningsFile, p: Prices): { row: Row; hi
     const w = windowStat(history, years, p.date);
     return w && { avg: round(w.avg, 3), dev: round(w.dev, 4) };
   };
+  const cap = e.shares && Math.round(adjustShares(e.shares.count, e.shares.filed, splits) * p.price);
   const row = {
     ...c,
     price: p.price,
     date: p.date,
     pe: pe && round(pe, 2),
     eps: eps === null ? null : round(eps, 3),
-    cap: e.shares && Math.round(adjustShares(e.shares.count, e.shares.filed, splits) * p.price),
+    cap,
     sma: p.sma200 && round((p.price / p.sma200 - 1) * 100, 2),
     windows: [stat(YEARS[0]), stat(YEARS[1]), stat(YEARS[2])] as Row["windows"],
+    measures: measure({ industry: c.industry, books: e.books ?? null, cap, price: p.price, date: p.date, months: p.months, eps, earnings }),
   };
   return { row, history: packHistory(past, p.date) };
 }
