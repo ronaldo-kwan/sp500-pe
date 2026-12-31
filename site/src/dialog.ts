@@ -4,6 +4,7 @@ import type { History, Row } from "../../src/types";
 import { judge, summary } from "../../src/calc/verdict";
 import { chart, type Chart, type Point } from "./chart";
 import { renderMeasures } from "./measures";
+import { VERSION } from "./version";
 
 const dialog = document.querySelector<HTMLDialogElement>("dialog")!;
 const $ = <T extends Element = HTMLElement>(q: string) => dialog.querySelector<T>(q)!;
@@ -74,7 +75,7 @@ export async function openStock(r: Row, rows: Row[]): Promise<void> {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   try {
-    const res = await fetch(`./history/${encodeURIComponent(r.ticker)}.json`);
+    const res = await fetch(`./history/${encodeURIComponent(r.ticker)}.json${VERSION}`);
     if (!res.ok) throw new Error(String(res.status));
     const past = unpackHistory((await res.json()) as History);
     if (row !== r) return; // another company was opened meanwhile

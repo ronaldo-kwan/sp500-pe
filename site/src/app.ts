@@ -1,5 +1,6 @@
 import type { Latest } from "../../src/types";
 import { closeStock, onClosed, openStock } from "./dialog";
+import { VERSION } from "./version";
 import { defaults, firstDir, fromQuery, renderRows, type Sort, type State, toQuery } from "./view";
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -7,7 +8,7 @@ const form = $<HTMLFormElement>(".controls"), body = $("tbody"), clear = $(".cle
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
 const GROUPS = { rating: "P/E Evaluation", average: "Average P/E", deviation: "Deviation vs average" };
 
-const data = (await (await fetch("./data.json")).json()) as Latest;
+const data = (await (await fetch(`./data.json${VERSION}`)).json()) as Latest;
 let state = fromQuery(location.search);
 
 function draw() {
